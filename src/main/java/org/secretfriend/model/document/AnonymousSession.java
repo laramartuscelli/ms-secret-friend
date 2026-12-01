@@ -5,21 +5,18 @@ import org.secretfriend.model.Participant;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Random;
+import java.util.*;
 
 @Getter
-@Document(collection = "SESSION")
-public class Session {
+@Document(collection = "ANONYMOUS_SESSION")
+public class AnonymousSession {
 
     @Id
     private String id;
     private List<Participant> participants;
     private boolean sorted;
 
-    public Session() {
+    public AnonymousSession() {
         participants = new ArrayList<>();
         sorted = false;
     }
@@ -52,15 +49,17 @@ public class Session {
 
     public void sort() {
 
-        Random random = new Random();
+        List<Participant> shuffledList = new ArrayList<>(participants);
+        Collections.shuffle(shuffledList, new Random());
 
-        List<Participant> sortingList = new ArrayList<>(participants);
-        participants.forEach(p -> {
-            if (sortingList.isEmpty()) return;
-            Participant randomParticipant = sortingList.get(random.nextInt(sortingList.size()));
-            p.setSecretFriend(randomParticipant.getName());
-            sortingList.remove(randomParticipant);
-        });
+        int size = shuffledList.size();
+        for (int i = 0; i < size; i++) {
+
+            Participant current = shuffledList.get(i);
+            Participant secretFriend = shuffledList.get((i + 1) % size);
+
+            current.setSecretFriend(secretFriend.getName());
+        }
 
         sorted = true;
     }

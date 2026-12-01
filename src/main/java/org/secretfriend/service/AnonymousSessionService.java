@@ -1,12 +1,10 @@
 package org.secretfriend.service;
 
 import lombok.RequiredArgsConstructor;
-import org.secretfriend.exception.ParticipantNotFoundException;
+import org.secretfriend.exception.NotEnoughParticipantsException;
 import org.secretfriend.exception.SessionNotFoundException;
-import org.secretfriend.exception.SessionNotSortedException;
-import org.secretfriend.model.Participant;
-import org.secretfriend.model.document.Session;
-import org.secretfriend.model.response.CreateSessionResponse;
+import org.secretfriend.model.document.AnonymousSession;
+import org.secretfriend.model.response.CreateAnonymousSessionResponse;
 import org.secretfriend.repository.SessionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,37 +16,24 @@ public class AnonymousSessionService {
     private final SessionRepository sessionRepository;
 
     @Transactional
-    public CreateSessionResponse createEmptySession() {
+    public CreateAnonymousSessionResponse createEmptySession() {
 
-        Session emptySession = new Session();
-        Session savedSession = sessionRepository.save(emptySession);
-        return new CreateSessionResponse(savedSession.getId());
+        AnonymousSession emptyAnonymousSession = new AnonymousSession();
+        AnonymousSession savedAnonymousSession = sessionRepository.save(emptyAnonymousSession);
+        return new CreateAnonymousSessionResponse(savedAnonymousSession.getId());
     }
 
     @Transactional
     public void sortSession(String sessionId) {
 
-        Session existingSession = sessionRepository.findById(sessionId)
+        AnonymousSession existingAnonymousSession = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new SessionNotFoundException(sessionId));
 
-        existingSession.sort();
-        sessionRepository.save(existingSession);
-    }
-
-    @Transactional(readOnly = true)
-    public String getSecretFriend(String sessionId, String participantName) {
-
-        Session existingSession = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException(sessionId));
-
-        if (!existingSession.isSorted()) {
-            throw new SessionNotSortedException(sessionId);
+        if (existingAnonymousSession.getParticipants().isEmpty() || existingAnonymousSession.getParticipants().size() < 3) {
+            throw new NotEnoughParticipantsException(sessionId);
         }
 
-        String cleanParticipantName = participantName.strip().toUpperCase();
-        Participant participant = existingSession.getParticipant(cleanParticipantName)
-                .orElseThrow(() -> new ParticipantNotFoundException(sessionId, cleanParticipantName));
-
-        return participant.getSecretFriend();
+        existingAnonymousSession.sort();
+        sessionRepository.save(existingAnonymousSession);
     }
 }

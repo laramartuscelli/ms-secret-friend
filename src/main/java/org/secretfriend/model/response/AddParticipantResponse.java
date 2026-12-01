@@ -2,32 +2,32 @@ package org.secretfriend.model.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.secretfriend.model.Participant;
-import org.secretfriend.model.document.Session;
+import org.secretfriend.model.document.AnonymousSession;
 
 import java.util.List;
 
 public record AddParticipantResponse(
 
         @JsonProperty("session_id") String sessionId,
-        List<PersonResponse> participants
+        List<ParticipantResponse> participants
 ) {
 
-    public static AddParticipantResponse from(Session session) {
+    public static AddParticipantResponse from(AnonymousSession anonymousSession) {
 
         return new AddParticipantResponse(
-                session.getId(),
-                PersonResponse.from(session.getParticipants())
+                anonymousSession.getId(),
+                ParticipantResponse.from(anonymousSession.getParticipants())
         );
     }
 
-    public record PersonResponse(
+    public record ParticipantResponse(
             String name
     ) {
 
-        public static List<PersonResponse> from(List<Participant> participants) {
+        public static List<ParticipantResponse> from(List<Participant> participants) {
 
             return participants.stream()
-                    .map(p -> new PersonResponse(p.getName()))
+                    .map(p -> new ParticipantResponse(p.getName()))
                     .toList();
         }
     }

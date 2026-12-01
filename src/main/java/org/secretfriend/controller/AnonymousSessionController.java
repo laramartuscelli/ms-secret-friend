@@ -4,40 +4,38 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.secretfriend.model.response.AddParticipantResponse;
-import org.secretfriend.model.response.CreateSessionResponse;
-import org.secretfriend.service.ParticipantService;
+import org.secretfriend.model.response.CreateAnonymousSessionResponse;
 import org.secretfriend.service.AnonymousSessionService;
+import org.secretfriend.service.ParticipantService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 
 @RestController
-@Tag(name = "Session")
+@Tag(name = "Anonymous Session", description = "Management of open sessions without requiring authentication or participant's email")
 @RequestMapping("/anonymous-session")
 @RequiredArgsConstructor
-@SecurityRequirement()
 public class AnonymousSessionController {
 
     private final AnonymousSessionService anonymousSessionService;
     private final ParticipantService participantService;
 
     @PostMapping
-    @Operation(description = "Create a new Secret Friend session")
+    @Operation(description = "Create a new Anonymous Secret Friend session")
     @ApiResponse(responseCode = "201", description = "Created")
-    public ResponseEntity<CreateSessionResponse> createSession() {
+    public ResponseEntity<CreateAnonymousSessionResponse> createAnonymousSession() {
 
-        CreateSessionResponse response = anonymousSessionService.createEmptySession();
+        CreateAnonymousSessionResponse response = anonymousSessionService.createEmptySession();
         return ResponseEntity.created(URI.create("/" + response.sessionId())).body(response);
     }
 
     @PutMapping("/add-person/{session-id}")
-    @Operation(description = "Add person to existing session")
+    @Operation(description = "Add person to existing anonymous session")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Ok"),
             @ApiResponse(responseCode = "422", description = "There's already a participant with this name"),
@@ -51,11 +49,11 @@ public class AnonymousSessionController {
             @NotBlank(message = "Please, inform the person's name")
             @RequestHeader("person-name") String personName) {
 
-        return ResponseEntity.ok(participantService.addParticipantToSession(sessionId, personName));
+        return ResponseEntity.ok(participantService.addParticipantToAnonymousSession(sessionId, personName));
     }
 
     @PutMapping("/remove-person/{session-id}")
-    @Operation(description = "Remove person from existing session")
+    @Operation(description = "Remove person from existing anonymous session")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Removed"),
             @ApiResponse(responseCode = "404", description = "Session or person not found")
@@ -68,7 +66,7 @@ public class AnonymousSessionController {
             @NotBlank(message = "Please, inform the person's name")
             @RequestHeader("person-name") String personName) {
 
-        participantService.removeParticipantFromSession(sessionId, personName);
+        participantService.removeParticipantFromAnonymousSession(sessionId, personName);
         return ResponseEntity.noContent().build();
     }
 
@@ -86,13 +84,14 @@ public class AnonymousSessionController {
             @Parameter(name = "participant-name", description = "The name of the session's participant")
             @RequestHeader("participant-name") String participantName) {
 
-        return ResponseEntity.ok(anonymousSessionService.getSecretFriend(sessionId, participantName));
+        return ResponseEntity.ok(participantService.getSecretFriend(sessionId, participantName));
     }
 
     @PutMapping("/sort/{session-id}")
-    @Operation(description = "Sort an existing session")
+    @Operation(description = "Sort an existing anonymous session")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "204", description = "Sorted"),
+        @ApiResponse(responseCode = "422", description = "Session has not enough participants"),
         @ApiResponse(responseCode = "404", description = "Session not found")
     })
     public ResponseEntity<Void> sortSession(@PathVariable("session-id") String sessionId) {
