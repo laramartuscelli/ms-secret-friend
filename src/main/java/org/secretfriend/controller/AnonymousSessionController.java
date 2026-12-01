@@ -49,7 +49,7 @@ public class AnonymousSessionController {
             @NotBlank(message = "Please, inform the person's name")
             @RequestHeader("person-name") String personName) {
 
-        return ResponseEntity.ok(participantService.addParticipantToAnonymousSession(sessionId, personName));
+        return ResponseEntity.ok(participantService.addToAnonymousSession(sessionId, personName));
     }
 
     @PutMapping("/remove-person/{session-id}")
@@ -66,7 +66,7 @@ public class AnonymousSessionController {
             @NotBlank(message = "Please, inform the person's name")
             @RequestHeader("person-name") String personName) {
 
-        participantService.removeParticipantFromAnonymousSession(sessionId, personName);
+        participantService.removeFromAnonymousSession(sessionId, personName);
         return ResponseEntity.noContent().build();
     }
 

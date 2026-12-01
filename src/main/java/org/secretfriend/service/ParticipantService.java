@@ -19,7 +19,7 @@ public class ParticipantService {
     private final SessionRepository sessionRepository;
 
     @Transactional
-    public AddParticipantResponse addParticipantToAnonymousSession(String sessionId, String participantName) {
+    public AddParticipantResponse addToAnonymousSession(String sessionId, String participantName) {
 
         AnonymousSession existingAnonymousSession = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new SessionNotFoundException(sessionId));
@@ -35,7 +35,7 @@ public class ParticipantService {
     }
 
     @Transactional
-    public void removeParticipantFromAnonymousSession(String sessionId, String participantName) {
+    public void removeFromAnonymousSession(String sessionId, String participantName) {
 
         AnonymousSession existingAnonymousSession = sessionRepository.findById(sessionId)
                 .orElseThrow((() -> new SessionNotFoundException(sessionId)));
